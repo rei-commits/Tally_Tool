@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <title>Tally — Split Bills Not Friendships</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f7f3eb;
+      --text: #1f1f1f;
+      --muted: #4a4a4a;
+      --accent: #d3cec4;
+      --border: rgba(31, 31, 31, 0.12);
+      --card: #fdfbf7;
+      --primary: #111111;
+      --primary-hover: #161616;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: calc(32px + env(safe-area-inset-top, 0px)) clamp(16px, 4vw, 28px) calc(56px + env(safe-area-inset-bottom, 0px));
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      align-items: flex-start;
+      overflow-x: hidden;
+    }
+    .frame {
+      width: 100%;
+      max-width: 420px;
+      text-align: left;
+      margin: 0 auto;
+    }
+    .brand {
+      letter-spacing: 0.06em;
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .tagline {
+      margin: 0 0 28px 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+    .card {
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: 0 16px 48px rgba(0,0,0,0.05);
+      padding: clamp(20px, 4vw, 26px);
+      width: 100%;
+      max-width: 420px;
+      text-align: left;
+    }
+    .section-label {
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: rgba(31,31,31,0.6);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+    .input-stack {
+      display: grid;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    input[type="number"] {
+      width: 100%;
+      padding: 14px 14px;
+      border: 1px solid var(--border);
+      background: white;
+      color: var(--text);
+      font-size: clamp(15px, 2vw, 16px);
+      border-radius: 4px;
+      transition: border-color 120ms ease;
+      min-height: 48px;
+    }
+    input:focus {
+      outline: none;
+      border-color: var(--text);
+    }
+    .chips {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .chip {
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      background: white;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: border-color 120ms ease, background 120ms ease;
+      min-height: 44px;
+      flex: 1 1 calc(33% - 8px);
+      text-align: center;
+    }
+    .chip.active {
+      border-color: var(--text);
+      background: #f1ede5;
+    }
+    .people {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 10px 12px;
+      background: white;
+    }
+    .stepper button {
+      border: none;
+      background: transparent;
+      font-size: 18px;
+      cursor: pointer;
+      padding: 8px;
+      color: var(--text);
+      min-width: 32px;
+    }
+    .stepper span {
+      min-width: 28px;
+      text-align: center;
+      font-weight: 600;
+    }
+    .hero {
+      margin: 18px 0 22px;
+    }
+    .hero h1 {
+      margin: 0 0 8px 0;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .hero .amount {
+      font-size: clamp(32px, 6vw, 38px);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin: 0 0 6px 0;
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      white-space: nowrap;
+    }
+    .hero .context {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 22px 0 18px;
+    }
+    .receipt {
+      font-size: 12.5px;
+      color: rgba(31,31,31,0.6);
+      margin-bottom: 18px;
+    }
+    .receipt .upload {
+      margin-top: 10px;
+      display: grid;
+      gap: 10px;
+    }
+    .receipt input[type="file"] {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .preview {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .preview img {
+      width: 72px;
+      height: 72px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: white;
+    }
+    .preview.clickable {
+      cursor: pointer;
+    }
+    .receipt a {
+      color: var(--text);
+      text-decoration: none;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 2px;
+    }
+    .receipt-panel {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border: 1px dashed var(--border);
+      background: white;
+      display: none;
+      font-size: 13px;
+    }
+    .cta {
+      display: flex;
+      gap: 12px;
+      align-items: stretch;
+      flex-direction: column;
+    }
+    .btn {
+      width: 100%;
+      padding: 14px 14px;
+      border: none;
+      background: var(--primary);
+      color: white;
+      font-weight: 600;
+      font-size: 15px;
+      cursor: pointer;
+      transition: transform 80ms ease, background 120ms ease;
+      border-radius: 4px;
+      min-height: 48px;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn:active { transform: translateY(1px); }
+    .ghost {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+      padding: 6px 0;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      min-height: 44px;
+      width: 100%;
+    }
+    /* Share button micro-animation */
+    #share-btn {
+      position: relative;
+      transition: transform 140ms ease;
+    }
+    #share-btn.is-pressing {
+      transform: scale(0.98);
+    }
+    #share-btn::after {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.0);
+      opacity: 0;
+      pointer-events: none;
+    }
+    #share-btn.is-stamped::after {
+      animation: stampRing 650ms ease-out forwards;
+    }
+    @keyframes stampRing {
+      0%   { opacity: 0; transform: scale(0.98); border-color: rgba(255,255,255,0.0); }
+      20%  { opacity: 1; border-color: rgba(255,255,255,0.55); }
+      100% { opacity: 0; transform: scale(1.03); border-color: rgba(255,255,255,0.0); }
+    }
+    /* Copy button stamp */
+    #copyBtn {
+      position: relative;
+      overflow: visible;
+    }
+    #copyBtn::after {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      border-radius: 8px;
+      border: 1px solid rgba(17,17,17,0.0);
+      opacity: 0;
+      pointer-events: none;
+    }
+    #copyBtn.is-copy-stamped::after {
+      animation: copyStamp 650ms ease-out forwards;
+    }
+    @keyframes copyStamp {
+      0%   { opacity: 0; transform: scale(0.97); border-color: rgba(17,17,17,0.0); }
+      20%  { opacity: 1; border-color: rgba(26,26,26,0.45); }
+      100% { opacity: 0; transform: scale(1.04); border-color: rgba(17,17,17,0.0); }
+    }
+    @media (max-width: 520px) {
+      body { padding: calc(26px + env(safe-area-inset-top, 0px)) clamp(14px, 4vw, 18px) calc(48px + env(safe-area-inset-bottom, 0px)); }
+      .card { padding: clamp(18px, 4vw, 22px); width: 100%; box-shadow: 0 12px 36px rgba(0,0,0,0.05); }
+      .hero .amount { font-size: clamp(30px, 8vw, 36px); }
+      .cta { flex-direction: column; align-items: stretch; padding-bottom: env(safe-area-inset-bottom, 0px); }
+      .ghost { text-align: center; }
+    }
+    @media (min-width: 640px) {
+      .cta {
+        flex-direction: row;
+        align-items: center;
+      }
+      .ghost {
+        width: auto;
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+    }
+    .toast {
+      position: fixed;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 120ms ease;
+    }
+    .toast.show {
+      opacity: 1;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 40;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal {
+      max-width: 100%;
+      max-height: 90vh;
+      padding: 12px;
+    }
+    .modal-inner {
+      position: relative;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    .modal-inner img {
+      max-width: 100%;
+      max-height: 90vh;
+      border-radius: 6px;
+      display: block;
+    }
+    .modal-close {
+      position: absolute;
+      top: -32px;
+      right: 0;
+      background: rgba(247,243,235,0.95);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border: 1px solid rgba(255,255,255,0.4);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <main class="frame">
+    <div class="brand">Tally</div>
+    <p class="tagline">Share the bill without the awkwardness. No apps. No logins. Just a clear, neutral summary.</p>
+
+    <section class="card" aria-label="Create bill summary">
+      <div class="section-label">Details</div>
+      <div class="input-stack">
+        <div>
+          <label for="total">Total amount</label>
+          <input id="total" type="number" min="0" step="0.01" value="184.40" inputmode="decimal">
+        </div>
+        <div>
+          <label for="people">People</label>
+          <div class="people">
+            <div class="stepper" aria-label="Number of people">
+              <button type="button" id="dec-people" aria-label="Decrease people">–</button>
+              <span id="people-count">4</span>
+              <button type="button" id="inc-people" aria-label="Increase people">+</button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <label>Tip</label>
+          <div class="chips" role="group" aria-label="Tip options">
+            <button class="chip" data-tip="18">18%</button>
+            <button class="chip active" data-tip="20">20%</button>
+            <button class="chip" data-tip="22">22%</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider" role="separator"></div>
+
+      <div class="hero" aria-live="polite">
+        <h1>Base split</h1>
+        <p class="amount" id="base-amount">$46.10</p>
+        <p class="context" id="context-line">Includes tax + tip split evenly</p>
+      </div>
+
+      <div class="receipt">
+        <div>
+          <span>Receipt (reference)</span>
+          <span id="receipt-toggle-wrap" style="display:none;">
+            — <a href="#" id="toggle-receipt">Tap to view full size</a>
+          </span>
+        </div>
+        <div class="upload">
+          <label for="receipt-upload">Attach receipt (optional)</label>
+          <input id="receipt-upload" type="file" accept="image/*,application/pdf" capture="environment">
+        </div>
+        <div class="tiny" id="receipt-empty" style="margin-top:8px;">
+          No receipt attached. Optional — add a photo or PDF for reference.
+        </div>
+        <div class="receipt-panel" id="receipt-panel">
+          <div class="preview" id="receipt-preview" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div class="cta">
+        <button class="btn" id="share-btn" type="button">Share summary</button>
+        <button class="ghost" id="copyBtn" type="button">Copy link</button>
+      </div>
+      <div id="manualCopyWrap" class="muted tiny hidden" style="margin-top:10px; display:none;">
+        <label for="manualCopyInput" style="display:block; margin-bottom:6px;">Copy manually</label>
+        <input id="manualCopyInput" type="text" readonly style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:4px; background:white; color:var(--text); font-size:14px;">
+      </div>
+    </section>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="modal-backdrop" id="receipt-modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Receipt preview">
+      <div class="modal-inner">
+        <button class="modal-close" type="button" id="receipt-modal-close">Close</button>
+        <img id="receipt-modal-img" alt="Full-size receipt preview">
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const totalInput = document.getElementById("total");
+    const peopleCountEl = document.getElementById("people-count");
+    const decPeople = document.getElementById("dec-people");
+    const incPeople = document.getElementById("inc-people");
+    const tipChips = Array.from(document.querySelectorAll(".chip"));
+    const baseAmount = document.getElementById("base-amount");
+    const contextLine = document.getElementById("context-line");
+    const receiptPanel = document.getElementById("receipt-panel");
+    const toggleReceiptWrap = document.getElementById("receipt-toggle-wrap");
+    const toggleReceipt = document.getElementById("toggle-receipt");
+    const shareBtn = document.getElementById("share-btn");
+    const copyBtn = document.getElementById("copyBtn");
+    const receiptUpload = document.getElementById("receipt-upload");
+    const receiptPreview = document.getElementById("receipt-preview");
+    const receiptEmpty = document.getElementById("receipt-empty");
+    const receiptModal = document.getElementById("receipt-modal");
+    const receiptModalImg = document.getElementById("receipt-modal-img");
+    const receiptModalClose = document.getElementById("receipt-modal-close");
+    const toast = document.getElementById("toast");
+    const manualCopyWrap = document.getElementById("manualCopyWrap");
+    const manualCopyInput = document.getElementById("manualCopyInput");
+
+    let people = 4;
+    let tipPct = 20;
+    const summaryUrl = window.location ? window.location.href : "";
+    if (!summaryUrl) {
+      shareBtn.disabled = true;
+    }
+    let shareAttempted = false;
+    let hasReceipt = false;
+    let receiptFile = null;
+    let receiptBlobUrl = null;
+
+    function parseValue(input, fallback = 0) {
+      const value = parseFloat(input.value);
+      return Number.isFinite(value) ? value : fallback;
+    }
+
+    function updateTipSelection() {
+      tipChips.forEach((chip) => {
+        chip.classList.toggle("active", Number(chip.dataset.tip) === tipPct);
+      });
+    }
+
+    function updateOutput() {
+      const total = parseValue(totalInput, 0);
+      const totalWithTip = total * (1 + tipPct / 100);
+      const split = people > 0 ? totalWithTip / people : totalWithTip;
+      baseAmount.textContent = `$${split.toFixed(2)}`;
+      contextLine.textContent = `Includes tax + tip split evenly · ${people} people · ${tipPct}% tip`;
+    }
+
+    function shareSummary() {
+      handleShare(summaryUrl || window.location.href);
+    }
+
+    async function copyLink() {
+      try {
+        await navigator.clipboard.writeText(summaryUrl || window.location.href);
+        copyBtn.textContent = "Link copied";
+        showToast("Link copied");
+        setTimeout(() => (copyBtn.textContent = "Copy link"), 1500);
+        copyStampFx();
+      } catch (err) {
+        copyBtn.textContent = "Copy unavailable";
+        setTimeout(() => (copyBtn.textContent = "Copy link"), 1500);
+        showManualCopy(summaryUrl || window.location.href);
+        showToast("Tap and hold to copy");
+      }
+    }
+
+    function toggleReceiptPanel(event) {
+      event.preventDefault();
+      if (!hasReceipt) return;
+      const isOpen = receiptPanel.style.display === "block";
+      receiptPanel.style.display = isOpen ? "none" : "block";
+      if (toggleReceipt) {
+        toggleReceipt.textContent = isOpen ? "Tap to view full size" : "Tap to hide";
+      }
+    }
+
+    tipChips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        tipPct = Number(chip.dataset.tip);
+        updateTipSelection();
+        updateOutput();
+      });
+    });
+
+    decPeople.addEventListener("click", () => {
+      people = Math.max(1, people - 1);
+      peopleCountEl.textContent = people;
+      updateOutput();
+    });
+
+    incPeople.addEventListener("click", () => {
+      people += 1;
+      peopleCountEl.textContent = people;
+      updateOutput();
+    });
+
+    totalInput.addEventListener("input", updateOutput);
+    toggleReceipt.addEventListener("click", toggleReceiptPanel);
+    shareBtn.addEventListener("click", shareSummary);
+    copyBtn.addEventListener("click", copyLink);
+    receiptUpload.addEventListener("change", handleReceiptChange);
+    receiptPreview.addEventListener("click", openReceipt);
+    if (receiptModal) {
+      receiptModal.addEventListener("click", (e) => {
+        if (e.target === receiptModal) {
+          closeReceiptModal();
+        }
+      });
+    }
+    if (receiptModalClose) {
+      receiptModalClose.addEventListener("click", closeReceiptModal);
+    }
+    window.addEventListener("focus", () => {
+      if (shareAttempted) {
+        shareAttempted = false;
+        const btn = document.getElementById("share-btn");
+        if (btn) stampFx(btn);
+      }
+    });
+
+    updateTipSelection();
+    updateOutput();
+
+    if ("serviceWorker" in navigator && window.location.protocol === "https:") {
+      navigator.serviceWorker.register("/sw.js").catch((err) => {
+        console.warn("[Tally] Service worker registration failed:", err);
+      });
+    }
+
+    function handleReceiptChange(event) {
+      const file = event.target.files && event.target.files[0];
+      
+      // Cleanup previous blob URL
+      if (receiptBlobUrl) {
+        URL.revokeObjectURL(receiptBlobUrl);
+        receiptBlobUrl = null;
+      }
+      
+      receiptFile = file || null;
+      receiptPreview.innerHTML = "";
+      receiptPreview.classList.remove("clickable");
+      if (!file) {
+        hasReceipt = false;
+        receiptPanel.style.display = "none";
+        if (toggleReceiptWrap) toggleReceiptWrap.style.display = "none";
+        if (toggleReceipt) toggleReceipt.textContent = "Tap to view full size";
+        if (receiptEmpty) receiptEmpty.style.display = "block";
+        return;
+      }
+      if (file.type.startsWith("image/")) {
+        const img = document.createElement("img");
+        receiptBlobUrl = URL.createObjectURL(file);
+        img.src = receiptBlobUrl;
+        img.alt = "Receipt preview";
+        receiptPreview.appendChild(img);
+        receiptPreview.classList.add("clickable");
+      } else {
+        const note = document.createElement("div");
+        note.textContent = file.name || "PDF attached";
+        receiptPreview.appendChild(note);
+        receiptPreview.classList.add("clickable");
+      }
+      hasReceipt = true;
+      if (receiptEmpty) receiptEmpty.style.display = "none";
+      if (toggleReceiptWrap) toggleReceiptWrap.style.display = "inline";
+      receiptPanel.style.display = "block";
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 1500);
+    }
+
+    function restartClass(el, className) {
+      el.classList.remove(className);
+      void el.offsetWidth;
+      el.classList.add(className);
+    }
+
+    function showManualCopy(url) {
+      if (!manualCopyWrap || !manualCopyInput) return;
+      manualCopyWrap.classList.remove("hidden");
+      manualCopyInput.value = url;
+      manualCopyInput.focus();
+      manualCopyInput.select();
+    }
+
+    function pressFx(btn) {
+      btn.classList.add("is-pressing");
+      setTimeout(() => btn.classList.remove("is-pressing"), 160);
+    }
+
+    function stampFx(btn) {
+      restartClass(btn, "is-stamped");
+      setTimeout(() => btn.classList.remove("is-stamped"), 800);
+    }
+
+    function copyStampFx() {
+      const btn = document.getElementById("copyBtn");
+      if (!btn) return;
+      restartClass(btn, "is-copy-stamped");
+      console.log("[Tally] copyBtn classes:", btn.className);
+      // fallback micro-press in case ::after is subtle / not visible
+      btn.style.transform = "scale(0.985)";
+      setTimeout(() => {
+        btn.style.transform = "";
+      }, 140);
+      setTimeout(() => btn.classList.remove("is-copy-stamped"), 800);
+    }
+
+    function openReceipt() {
+      if (!hasReceipt || !receiptFile) return;
+      if (receiptFile.type.startsWith("image/")) {
+        // Reuse existing blob URL or create new one
+        if (!receiptBlobUrl) {
+          receiptBlobUrl = URL.createObjectURL(receiptFile);
+        }
+        receiptModalImg.src = receiptBlobUrl;
+        if (receiptModal) receiptModal.classList.add("open");
+      } else {
+        // For PDFs, create a new blob URL (will be cleaned up by browser when tab closes)
+        const pdfUrl = URL.createObjectURL(receiptFile);
+        window.open(pdfUrl, "_blank");
+      }
+    }
+
+    function closeReceiptModal() {
+      if (receiptModal) receiptModal.classList.remove("open");
+      if (receiptModalImg) receiptModalImg.src = "";
+    }
+
+    async function handleShare(url) {
+      console.log("[Tally] share supported?", !!navigator.share, "secure?", window.isSecureContext, "url:", url);
+      if (!url) {
+        console.warn("[Tally] No URL; share disabled.");
+        return;
+      }
+      const btn = document.getElementById("share-btn");
+      if (btn) pressFx(btn);
+      shareAttempted = true;
+      const payload = {
+        title: "Tally — Dinner Summary",
+        text: "Dinner summary ready. View details:",
+        url
+      };
+
+      if (navigator.share) {
+        try {
+          await navigator.share(payload);
+          shareAttempted = false;
+          if (btn) stampFx(btn);
+          return;
+        } catch (err) {
+          console.log("[Tally] share canceled/failed; falling back", err);
+        }
+      }
+
+      try {
+        await navigator.clipboard.writeText(url);
+        shareAttempted = false;
+        if (btn) stampFx(btn);
+        showToast("Copied");
+      } catch (err) {
+        console.log("[Tally] clipboard failed; showing manual copy", err);
+        shareAttempted = false;
+        showManualCopy(url);
+      }
+    }
+  </script>
+</body>
+</html>
+
+
